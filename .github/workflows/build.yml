@@ -1,10 +1,24 @@
 name: Build Geode Mod
+
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: geode-sdk/build-geode-mod@main
+      
+      - name: Setup Geode SDK
+        uses: geode-sdk/setup-geode@main
         with:
-          target: iOS
+          version: latest
+
+      - name: Build the mod
+        run: |
+          geode build --target ios
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build
+          path: build/*.geode
