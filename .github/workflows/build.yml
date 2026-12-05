@@ -23,7 +23,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
+
+      # THÊM DÒNG NÀY ĐỂ CÀI DOCKER
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - uses: geode-sdk/build-geode-mod-docker@v1
         with:
