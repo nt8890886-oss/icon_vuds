@@ -4,21 +4,23 @@ on: [push, workflow_dispatch]
 
 jobs:
   build:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+        - name: iOS
+          os: macos-latest
+          target: iOS
+
+    name: ${{ matrix.config.name }}
+    runs-on: ${{ matrix.config.os }}
+
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Setup Geode SDK
-        uses: geode-sdk/setup-geode@main
-        with:
-          version: latest
 
       - name: Build the mod
-        run: |
-          geode build --target ios
-
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: geode-sdk/build-geode-mod@main
         with:
-          name: ios-build
-          path: build/*.geode
+          combine: true
+          target: ${{ matrix.config.target }}
+          sdk: latest
