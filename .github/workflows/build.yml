@@ -13,13 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build iOS
+      - name: Build iOS via Docker
         uses: addnab/docker-run-action@v3
         with:
-          image: geode-sdk/geode-builder:latest
-          options: -v ${{ github.workspace }}:/project
+          image: ghcr.io/geode-sdk/build-env:latest
+          options: -v ${{ github.workspace }}:/project -w /project
           run: |
-            cd /project
             geode build --target ios
 
       - name: Upload Artifact
