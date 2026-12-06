@@ -1,43 +1,29 @@
 name: Build Geode Mod
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - '**'
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        config:
-        - target: win
-        # see warning above
-        - target: macm1
-        - target: macintel
-        # this works too
-        # - target: mac
-        - target: ios
-        - target: android32
-        - target: android64
-
-    name: Build ${{ matrix.config.target }}
+  build-ios:
     runs-on: ubuntu-latest
-
+    
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
 
-      - uses: geode-sdk/build-geode-mod-docker@v1
+      - name: Build iOS
+        uses: addnab/docker-run-action@v3
         with:
-          target: ${{ matrix.config.target }}
-          upload: true
+          image: geode-sdk/geode-builder:latest
+          options: -v ${{ github.workspace }}:/project
+          run: |
+            cd /project
+            geode build --target ios
 
-  merge:
-    name: Merge
-    runs-on: ubuntu-latest
-    needs: ['build']
-
-    steps:
-      - uses: geode-sdk/build-geode-mod-docker/merge@v1
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
         with:
-          upload: true
+          name: iOS-Build
+          path: build/*.geode
