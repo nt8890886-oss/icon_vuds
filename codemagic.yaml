@@ -1,32 +1,38 @@
 workflows:
-  geode-ios-build:
-    name: Build Geode Mod for iOS
-    max_build_duration: 30
+  ios-geode:
+    name: Build Geode iOS
     instance_type: mac_mini_m2
+    max_build_duration: 60
     environment:
-      vars:
-        GEODE_TARGET_PLATFORM: iOS
+      xcode: latest
     scripts:
-      - name: Install Geode CLI & dependencies
+      - name: Install Ninja and Geode CLI
         script: |
-          brew install cmake ninja
-          curl -fsSL https://raw.githubusercontent.com/geode-sdk/cli/main/install.sh | bash
-          echo "$HOME/.local/bin" >> $CM_ENV_PATH
-          export PATH="$HOME/.local/bin:$PATH"
-          geode --version
-
-      - name: Install Geode SDK 6.1.0
+          set -e
+          brew list ninja >/dev/null 2>&1 || brew install ninja
+          curl -fL -o /tmp/cli.zip https://github.com/geode-sdk/cli/releases/download/v4.0.2/geode-cli-v4.0.2-mac.zip
+          unzip -o /tmp/cli.zip -d "$HOME/geode-cli"
+          chmod +x "$HOME/geode-cli/geode"
+          echo "PATH=$HOME/geode-cli:$PATH" >> "$CM_ENV"
+      - name: Install Geode SDK 6.1.0 (iOS)
         script: |
-          export PATH="$HOME/.local/bin:$PATH"
-          geode sdk install "$CM_BUILD_DIR/geode-sdk" --version 6.1.0
-          geode sdk set-path "$CM_BUILD_DIR/geode-sdk"
-          echo "GEODE_SDK=$CM_BUILD_DIR/geode-sdk" >> $CM_ENV_PATH
-
-      - name: Build Mod for iOS (arm64)
+          set -e
+          mkdir -p "$HOME/gd/geode/mods"
+          geode profile add --name Codemagic "$HOME/gd/GeometryDash.exe" win
+          geode sdk install "$HOME/geode-sdk"
+          export GEODE_SDK="$HOME/geode-sdk"
+          geode sdk update 6.1.0
+          geode sdk install-binaries --platform ios --version 6.1.0
+          echo "GEODE_SDK=$GEODE_SDK" >> "$CM_ENV"
+      - name: Build
         script: |
-          export PATH="$HOME/.local/bin:$PATH"
-          export GEODE_SDK="$CM_BUILD_DIR/geode-sdk"
-          geode build -p ios
+          set -e
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT="$(xcrun --sdk iphoneos --show-sdk-path)" \
+            -DGEODE_TARGET_PLATFORM=iOS \
+            -DGEODE_DONT_INSTALL_MODS=ON
+          cmake --build build --config Release --parallel
     artifacts:
       - build/*.geode
-      - "*.geode"
