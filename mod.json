@@ -1,8 +1,28 @@
 {
-	"geode": "4.0.0",
-	"id": "yourname.xoayicon",
+	"geode": "6.1.0",
+	"gd": {
+		"ios": "2.209"
+	},
 	"version": "v1.0.0",
-	"name": "Xoay Icon",
-	"developer": "nt8890886-oss",
-	"description": "Mod xoay icon khi choi game"
+	"id": "vu.flip_death_wave_ufo",
+	"name": "Flip Death Wave/UFO",
+	"developers": ["Vũ"],
+	"description": "Prevent death (1-frame backstep) and flip input on death for Wave and UFO.",
+	"dependencies": {
+		"geode.node-ids": ">=1.13.0"
+	},
+	"settings": {
+		"flip_on_death": {
+			"name": "Flip On Death",
+			"description": "Flip controls after death in Wave/UFO.",
+			"type": "bool",
+			"default": true
+		},
+		"prevent_death": {
+			"name": "Prevent Death",
+			"description": "Backstep 1 frame and cancel death in Wave/UFO.",
+			"type": "bool",
+			"default": true
+		}
+	}
 }
