@@ -1,19 +1,17 @@
 cmake_minimum_required(VERSION 3.21)
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-project(XoayIcon)
+project(FlipDeathWaveUFO VERSION 1.0.0)
 
-# Lấy Geode SDK
-include(FetchContent)
-FetchContent_Declare(
-    geode
-    GIT_REPOSITORY https://github.com/geode-sdk/geode.git
-    GIT_TAG main
+add_library(${PROJECT_NAME} SHARED
+    src/main.cpp
 )
-FetchContent_MakeAvailable(geode)
 
-# Thêm file code
-add_library(${PROJECT_NAME} SHARED src/main.cpp)
+if (NOT DEFINED ENV{GEODE_SDK})
+    message(FATAL_ERROR "Unable to find Geode SDK! Define GEODE_SDK environment variable to point to Geode")
+endif()
 
-# Cài đặt Geode
-geode_mod(${PROJECT_NAME})
+add_subdirectory($ENV{GEODE_SDK} $ENV{GEODE_SDK}/build)
+
+setup_geode_mod(${PROJECT_NAME})
