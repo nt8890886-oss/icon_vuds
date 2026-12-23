@@ -1,0 +1,32 @@
+workflows:
+  geode-ios-build:
+    name: Build Geode Mod for iOS
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      vars:
+        GEODE_TARGET_PLATFORM: iOS
+    scripts:
+      - name: Install Geode CLI & dependencies
+        script: |
+          brew install cmake ninja
+          curl -fsSL https://raw.githubusercontent.com/geode-sdk/cli/main/install.sh | bash
+          echo "$HOME/.local/bin" >> $CM_ENV_PATH
+          export PATH="$HOME/.local/bin:$PATH"
+          geode --version
+
+      - name: Install Geode SDK 6.1.0
+        script: |
+          export PATH="$HOME/.local/bin:$PATH"
+          geode sdk install "$CM_BUILD_DIR/geode-sdk" --version 6.1.0
+          geode sdk set-path "$CM_BUILD_DIR/geode-sdk"
+          echo "GEODE_SDK=$CM_BUILD_DIR/geode-sdk" >> $CM_ENV_PATH
+
+      - name: Build Mod for iOS (arm64)
+        script: |
+          export PATH="$HOME/.local/bin:$PATH"
+          export GEODE_SDK="$CM_BUILD_DIR/geode-sdk"
+          geode build -p ios
+    artifacts:
+      - build/*.geode
+      - "*.geode"
